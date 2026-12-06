@@ -1,0 +1,841 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Sweetora</title>
+<meta name="description" content="Sweetora bakes premium cookies fresh in Ras Al Khaimah. Order online for delivery or store collection and earn Sweetora Rewards.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout concept: flavour-coded sticker shop. Each cookie owns one colour that follows it
+   from the shelf to the product page and the cart. Chunky display type, calm body type. */
+:root{
+  --bg:#FFF7F0; --surface:#FFFFFF; --ink:#2B1722; --ink2:#6A5560; --line:#EBD8CF;
+  --brand:#C2255C; --brand-strong:#A31B4A; --brand-ink:#FFFFFF; --brand-soft:#FBDDE6;
+  --ok:#1E7A4C; --ok-soft:#DDF3E6; --warn:#8A5200; --warn-soft:#FFEBC9; --err:#B3261E; --err-soft:#FDE3E1;
+  --sticker:#2B1722;
+  --font-display:'Gabarito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --font-body:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --r:14px; --r-lg:22px;
+  --shadow:0 1px 0 rgba(43,23,34,.06),0 10px 24px -14px rgba(43,23,34,.35);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1D1219; --surface:#2A1B25; --ink:#FBEFE6; --ink2:#C7B0B9; --line:#46313D;
+  --brand:#F0638F; --brand-strong:#F77FA4; --brand-ink:#1D1219; --brand-soft:#4A2433;
+  --ok:#6FD39E; --ok-soft:#173B2A; --warn:#F2C36B; --warn-soft:#3F2E10; --err:#FF8D86; --err-soft:#4A1F1C;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1D1219; --surface:#2A1B25; --ink:#FBEFE6; --ink2:#C7B0B9; --line:#46313D;
+  --brand-strong:#F77FA4; --brand:#F0638F; --brand-ink:#1D1219; --brand-soft:#4A2433;
+  --ok:#6FD39E; --ok-soft:#173B2A; --warn:#F2C36B; --warn-soft:#3F2E10; --err:#FF8D86; --err-soft:#4A1F1C;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.7); color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,6.5vw,4.4rem)} h2{font-size:clamp(1.6rem,3.6vw,2.4rem)} h3{font-size:1.25rem}
+p{margin:0} a{color:inherit}
+img,svg{max-width:100%}
+.wrap{max-width:1160px;margin-inline:auto}
+.eyebrow{font:700 .78rem/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-strong)}
+.muted{color:var(--ink2)} .small{font-size:.875rem} .num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:100}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+
+/* header */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--ink)}
+.hdr-in{max-width:1160px;margin-inline:auto;display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 1.6rem/1 var(--font-display);letter-spacing:-.03em}
+.logo svg{width:38px;height:38px;flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{text-decoration:none;font-weight:700;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{background:var(--brand-soft)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.pill-pts{display:none;font:700 .85rem var(--font-display);padding:8px 12px;border-radius:999px;background:var(--brand-soft);color:var(--ink);text-decoration:none;border:2px solid var(--ink)}
+.pill-pts.on{display:inline-flex}
+.menu-btn{display:none}
+@media (max-width:820px){
+  .menu-btn{display:inline-flex}
+  .nav{display:none;order:5;width:100%;flex-direction:column;margin:0;padding:4px 0 10px}
+  .nav.open{display:flex}
+  .hdr-actions{margin-left:auto}
+}
+
+/* buttons + chips */
+.btn{font:700 1rem/1 var(--font-display);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:3px 4px 0 var(--ink)}
+.btn:active{transform:none;box-shadow:none}
+.btn-primary{background:var(--brand);color:var(--brand-ink)}
+.btn-dark{background:var(--ink);color:var(--bg)}
+.btn-sm{min-height:44px;padding:0 16px;font-size:.95rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-block{width:100%}
+.cart-btn{position:relative}
+.badge{min-width:22px;height:22px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font:700 .78rem/22px var(--font-display);text-align:center;padding:0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:700 .92rem var(--font-display);min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font:700 .75rem/1 var(--font-display);padding:6px 10px;border-radius:999px;background:var(--surface);border:1.5px solid var(--ink);color:var(--ink)}
+
+/* page frame */
+.hdr .menu-btn{display:none}
+@media (max-width:820px){.hdr .menu-btn{display:inline-flex}}
+main{max-width:1160px;margin-inline:auto;padding-block:28px 96px}
+main:focus,main:focus-visible{outline:none}
+.page-head{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
+.crumb{font-size:.9rem}
+.crumb a{color:var(--ink2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding-block:16px 8px}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero p.lead{font-size:1.15rem;max-width:34em;margin-top:16px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero-art{position:relative;aspect-ratio:1/.9;max-width:100%}
+.hero-art .c{position:absolute;width:56%;filter:drop-shadow(0 12px 0 rgba(43,23,34,.14))}
+.hero-art .c1{left:0;top:10%;transform:rotate(-10deg)}
+.hero-art .c2{right:0;top:0;transform:rotate(8deg);width:52%}
+.hero-art .c3{left:22%;bottom:0;transform:rotate(-3deg);width:60%}
+.stamp{position:absolute;right:2%;bottom:6%;width:104px;height:104px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;text-align:center;font:900 .95rem/1.05 var(--font-display);border:3px solid var(--ink);transform:rotate(12deg);padding:10px}
+@media (max-width:820px){.hero{grid-template-columns:1fr}.hero-art{max-width:420px;margin-inline:auto;width:100%}}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--ink);border-radius:var(--r-lg);overflow:hidden;margin-block:34px;background:var(--surface)}
+.strip div{padding:18px 20px;border-right:2px solid var(--ink);min-width:0}
+.strip div:last-child{border-right:0}
+.strip b{font:900 1.05rem var(--font-display);display:block}
+@media (max-width:700px){.strip{grid-template-columns:1fr}.strip div{border-right:0;border-bottom:2px solid var(--ink)}.strip div:last-child{border-bottom:0}}
+.section{margin-top:52px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+
+/* product grid + cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:var(--surface);border:2px solid var(--ink);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;min-width:0;box-shadow:var(--shadow)}
+.tile{background:var(--t);color:var(--tk);position:relative;display:grid;place-items:center;padding:20px;aspect-ratio:1/.82}
+.tile svg{width:68%;height:auto;filter:drop-shadow(0 8px 0 rgba(43,23,34,.14))}
+.tile a.cover{position:absolute;inset:0}
+.tile .tag{position:absolute;left:12px;top:12px}
+.card-b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-b h3 a{text-decoration:none}
+.card-b h3 a:hover{text-decoration:underline}
+.price{font:900 1.3rem var(--font-display)}
+.card-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
+.toolbar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:11px 12px;min-height:46px;width:100%;max-width:100%}
+select{width:auto}
+textarea{min-height:100px;resize:vertical}
+
+/* compact two-up shelf on phones */
+@media (max-width:560px){
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .shelf .tile{aspect-ratio:1/.9;padding:10px}
+  .shelf .tile svg{width:80%}
+  .shelf .tile .tag{left:8px;top:8px;font-size:.68rem;padding:5px 8px}
+  .shelf .card-b{padding:12px;gap:6px}
+  .shelf .card-b h3{font-size:1.02rem;line-height:1.15}
+  .shelf .card-b .muted{display:none}
+  .shelf .card-f{flex-direction:column;align-items:stretch;gap:8px}
+  .shelf .card-f .btn{width:100%;padding:0 10px}
+  .shelf.rel .card:nth-child(3){display:none}
+}
+
+/* product page */
+.pdp{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+.pdp .tile{border:2px solid var(--ink);border-radius:var(--r-lg);aspect-ratio:1/1}
+.pdp .tile svg{width:74%}
+@media (max-width:820px){.pdp{grid-template-columns:1fr}}
+.facts{display:grid;gap:10px;margin-top:18px}
+.fact{border:2px solid var(--ink);border-radius:var(--r);padding:12px 14px;background:var(--surface)}
+.fact b{font-family:var(--font-display)}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--surface);overflow:hidden}
+.qty button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font:900 1.3rem var(--font-display);cursor:pointer}
+.qty button:hover{background:var(--brand-soft)}
+.qty output{min-width:34px;text-align:center;font:700 1rem var(--font-display)}
+
+/* cart + checkout */
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:2px solid var(--ink);border-radius:var(--r-lg);padding:20px;min-width:0}
+.panel+.panel{margin-top:16px}
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding-block:14px;border-bottom:1.5px dashed var(--line)}
+.line:last-child{border-bottom:0}
+.line .tile{padding:6px;border-radius:14px;aspect-ratio:1/1;border:2px solid var(--ink)}
+.line .tile svg{width:100%;filter:none}
+.line-r{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.link-btn{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font:inherit;padding:10px 4px;min-height:44px}
+.sum{display:grid;gap:8px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font:900 1.35rem var(--font-display);border-top:2px solid var(--ink);padding-top:12px;margin-top:4px}
+.sum .disc{color:var(--ok);font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;border:1.5px solid var(--ink)}
+.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.note{border-radius:var(--r);padding:12px 14px;font-size:.92rem;border:2px solid var(--ink);background:var(--warn-soft);color:var(--ink)}
+.note.ok{background:var(--ok-soft)} .note.err{background:var(--err-soft)} .note.info{background:var(--brand-soft)}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lbl{font-weight:700;font-size:.92rem}
+.field .hint{font-size:.82rem;color:var(--ink2)}
+.field .err{display:none;color:var(--err);font-weight:700;font-size:.85rem}
+.field.bad .err{display:block}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--err);background:var(--err-soft)}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--ink);border-radius:var(--r);padding:14px;cursor:pointer;background:var(--surface)}
+.opt input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--brand);flex:none;padding:0}
+.opt:has(input:checked){background:var(--brand-soft)}
+.opt b{font-family:var(--font-display)}
+.opts{display:grid;gap:10px}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.step-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.step-n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:900 1rem var(--font-display);flex:none}
+.sticky{position:sticky;top:96px}
+@media (max-width:900px){.sticky{position:static}}
+.errsum{display:none}.errsum.on{display:block;margin-bottom:16px}
+.spin{width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* confirmation, rewards */
+.ref{font:900 clamp(1.6rem,5vw,2.6rem) var(--font-display);letter-spacing:.02em;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:var(--r);display:inline-block;word-break:break-all}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.track div{border:2px solid var(--ink);border-radius:var(--r);padding:12px;text-align:center;font-weight:700;font-size:.92rem;background:var(--surface)}
+.track div.on{background:var(--ok-soft)}
+.tier{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.big{font:900 clamp(2.4rem,8vw,4rem) var(--font-display);line-height:1}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hist{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding-block:12px;border-bottom:1.5px dashed var(--line)}
+.hist:last-child{border-bottom:0}
+
+/* faq + prose */
+details{border:2px solid var(--ink);border-radius:var(--r);background:var(--surface);padding:0 16px}
+details+details{margin-top:10px}
+summary{font:700 1.05rem var(--font-display);padding:16px 0;cursor:pointer;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-weight:900}
+details[open] summary::after{content:"\2212"}
+details[open] summary{border-bottom:1.5px dashed var(--line)}
+details .ans{padding:14px 0 18px}
+.prose{max-width:68ch}.prose h2{margin-top:34px;font-size:1.6rem}.prose p,.prose ul{margin-top:10px}.prose ul{padding-left:20px}
+
+/* footer, toast, mobile cart bar */
+.ftr{border-top:2px solid var(--ink);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:32px max(16px,env(safe-area-inset-left,0px)) calc(110px + env(safe-area-inset-bottom,0px));background:var(--surface)}
+.ftr-in{max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px}
+@media (max-width:760px){.ftr-in{grid-template-columns:1fr}}
+.ftr a{display:block;padding:6px 0;text-decoration:none;color:var(--ink2)}
+.ftr a:hover{color:var(--ink);text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;z-index:40;transition:.25s;max-width:calc(100vw - 32px);display:flex;gap:14px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast a{color:var(--bg);text-decoration:underline;white-space:nowrap}
+.cartbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--ink);color:var(--bg);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:12px;text-decoration:none;font-weight:700}
+.cartbar.on{display:flex}
+@media (min-width:821px){.cartbar.on{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<a class="skip" href="#content">Skip to content</a>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="#home" aria-label="Sweetora home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c4 0 6 3 10 3 4 0 5 4 8 7 2 3 6 4 5 9-1 4-5 5-5 9 0 5-3 8-7 9-4 1-6 4-11 4C13 44 4 36 4 24 4 12 13 3 24 3z" fill="#E3A765" stroke="#2B1722" stroke-width="3" stroke-linejoin="round"/><path d="M44 18c-3 2-8 1-9-3-1-3 1-6 3-8" fill="none" stroke="#2B1722" stroke-width="0"/><circle cx="17" cy="18" r="3" fill="#6B3F2E"/><circle cx="29" cy="27" r="3.2" fill="#6B3F2E"/><circle cx="16" cy="32" r="2.6" fill="#6B3F2E"/><circle cx="31" cy="14" r="2.4" fill="#6B3F2E"/></svg>
+      <span>Sweetora</span>
+    </a>
+    <button class="btn btn-sm menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#home" data-route="home">Home</a>
+      <a href="#shop" data-route="shop">Shop</a>
+      <a href="#rewards" data-route="rewards">Rewards</a>
+      <a href="#faq" data-route="faq">FAQs</a>
+      <a href="#contact" data-route="contact">Contact</a>
+    </nav>
+    <div class="hdr-actions">
+      <a class="pill-pts" id="ptsPill" href="#rewards"></a>
+      <a class="btn btn-sm cart-btn" id="cartBtn" href="#cart" >Cart <span class="badge" id="cartCount">0</span><span class="sr"> items</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="content" tabindex="-1"></main>
+
+<footer class="ftr">
+  <div class="ftr-in">
+    <div>
+      <div class="logo" style="margin-bottom:10px"><span>Sweetora</span></div>
+      <p class="muted small" style="max-width:34ch">Premium cookies baked fresh in Ras Al Khaimah, UAE. Order for delivery or collect from our store.</p>
+      <p class="small" style="margin-top:14px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--warn-soft)"><b>Student prototype.</b> Sweetora is a hypothetical business (MIST 301). Orders and payments on this site are simulated.</p>
+    </div>
+    <div>
+      <b style="font-family:var(--font-display)">Shop</b>
+      <a href="#shop">All cookies</a><a href="#rewards">Sweetora Rewards</a><a href="#cart">Your cart</a>
+    </div>
+    <div>
+      <b style="font-family:var(--font-display)">Help</b>
+      <a href="#faq">FAQs</a><a href="#contact">Contact us</a><a href="#policies">Delivery, returns and privacy</a>
+    </div>
+  </div>
+</footer>
+
+<a class="cartbar" id="cartBar" href="#cart"><span id="cartBarTxt">View cart</span><span class="btn btn-sm" style="pointer-events:none">Review order</span></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Sweetora prototype: data, illustrations, helpers ===== */
+const BIZ={name:'Sweetora',minDelivery:30,deliveryFee:10,freeDeliveryFrom:80,open:10,close:22,pointValue:5,pointsPerBlock:100,
+  store:'Sweetora Bakery, Al Nakheel, Ras Al Khaimah, UAE',phone:'+971 7 000 0000',email:'hello@sweetora.example'};
+const AREAS=['Al Nakheel','Al Hamra','Al Marjan Island','Julfar','Al Dhait','Khuzam','Al Qusaidat','Mina Al Arab','Corniche Al Qawasim','Al Mamourah','Al Hudeeba','Seih Al Uraibi'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SLOTS=[[10,12],[12,14],[14,16],[16,18],[18,20],[20,22]];
+
+const PRODUCTS=[
+ {id:'milk-chocolate',name:'Milk Chocolate Cookie',price:12,t:'#F7D9B5',k:'#7A4310',type:'milk',tags:['chocolate'],badge:'Classic',
+  short:'Soft middle, golden edge and creamy milk chocolate chunks.',
+  desc:'Our everyday favourite. Brown butter dough baked until the edges turn golden, then loaded with milk chocolate chunks that stay soft when the cookie is warm.',
+  ing:'Wheat flour, butter, brown sugar, milk chocolate, eggs, vanilla, baking soda, sea salt.',contains:['Wheat (gluten)','Milk','Egg','Soy']},
+ {id:'dark-chocolate',name:'Dark Chocolate Cookie',price:14,t:'#DCCBE6',k:'#3D1F4D',type:'dark',tags:['chocolate'],badge:'Rich',
+  short:'Deep cocoa dough with dark chocolate and a pinch of sea salt.',
+  desc:'A deep cocoa dough packed with dark chocolate chunks and finished with flaky sea salt. Less sweet, more intense, great with coffee.',
+  ing:'Wheat flour, butter, cocoa powder, dark chocolate, sugar, eggs, vanilla, baking soda, sea salt.',contains:['Wheat (gluten)','Milk','Egg','Soy']},
+ {id:'pistachio',name:'Pistachio Cookie',price:18,t:'#DDEBC3',k:'#3C5A17',type:'pistachio',tags:['nutty'],badge:'Nuts',
+  short:'Buttery pistachio dough with crushed pistachios and a white chocolate drizzle.',
+  desc:'Pistachio dough studded with crushed roasted pistachios and drizzled with white chocolate. A good pick for gifting.',
+  ing:'Wheat flour, butter, pistachios, pistachio paste, white chocolate, sugar, eggs, vanilla, baking soda, sea salt.',contains:['Wheat (gluten)','Milk','Egg','Soy','Tree nuts (pistachio)']},
+ {id:'red-velvet',name:'Red Velvet Cookie',price:15,t:'#F9CDD3',k:'#8F1A31',type:'velvet',tags:['signature'],badge:'Signature',
+  short:'Cocoa-kissed red velvet dough with white chocolate chips.',
+  desc:'A soft, cocoa-kissed red velvet dough with white chocolate chips and a tangy cream cheese note in every bite.',
+  ing:'Wheat flour, butter, sugar, white chocolate, cream cheese, cocoa powder, eggs, food colouring, vanilla, baking soda.',contains:['Wheat (gluten)','Milk','Egg','Soy']},
+ {id:'smores',name:'S’mores Cookie',price:16,t:'#FCE8A6',k:'#6E4A00',type:'smores',tags:['signature'],badge:'Signature',
+  short:'Graham cracker dough, melted chocolate and toasted marshmallow.',
+  desc:'Graham cracker dough topped with melted chocolate and toasted marshmallow, like a campfire treat in cookie form.',
+  ing:'Wheat flour, graham cracker crumbs, butter, brown sugar, milk chocolate, marshmallow, eggs, vanilla, baking soda.',contains:['Wheat (gluten)','Milk','Egg','Soy']},
+ {id:'kinder-chocolate',name:'Kinder Chocolate Cookie',price:15,t:'#CDE2F6',k:'#1B4A7C',type:'kinder',tags:['chocolate','nutty'],badge:'Nuts',
+  short:'Chewy cookie filled with chopped Kinder chocolate bars.',
+  desc:'A chewy cookie filled with chopped Kinder chocolate bars that melt into creamy pockets of milk and hazelnut chocolate.',
+  ing:'Wheat flour, butter, sugar, Kinder chocolate bars (milk, hazelnut), eggs, vanilla, baking soda, sea salt.',contains:['Wheat (gluten)','Milk','Egg','Soy','Tree nuts (hazelnut)']}
+];
+const byId=id=>PRODUCTS.find(p=>p.id===id);
+
+/* --- sticker-style cookie illustrations (original artwork, drawn with maths) --- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function smooth(p){const n=p.length,f=v=>v.toFixed(1);let d='M'+f(p[0][0])+' '+f(p[0][1]);
+  for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
+    d+='C'+f(b[0]+(c[0]-a[0])/6)+' '+f(b[1]+(c[1]-a[1])/6)+' '+f(c[0]-(e[0]-b[0])/6)+' '+f(c[1]-(e[1]-b[1])/6)+' '+f(c[0])+' '+f(c[1])}
+  return d+'Z'}
+function blob(r,rad,wob,n=14){const pts=[];for(let i=0;i<n;i++){const a=i/n*6.2832,k=rad*(1+(r()-.5)*wob);pts.push([100+Math.cos(a)*k,100+Math.sin(a)*k])}return smooth(pts)}
+function scatter(r,n,rmax,gap){const o=[];let t=0;while(o.length<n&&t++<500){const a=r()*6.2832,d=Math.sqrt(r())*rmax,x=100+Math.cos(a)*d,y=100+Math.sin(a)*d;if(o.every(q=>Math.hypot(q[0]-x,q[1]-y)>=gap))o.push([x,y])}return o}
+const INK='#2B1722';
+function chip(r,x,y,s,fill){const pts=[];for(let i=0;i<5;i++){const a=i/5*6.2832+r()*.8,k=s*(.7+r()*.5);pts.push(`${(x+Math.cos(a)*k).toFixed(1)} ${(y+Math.sin(a)*k).toFixed(1)}`)}
+  return `<path d="M${pts.join('L')}Z" fill="${fill}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`}
+function bar(r,x,y,w,h,fill,rot){return `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${INK}" stroke-width="2.4"/><path d="M${x-w/6} ${y-h/2}V${y+h/2}M${x+w/6} ${y-h/2}V${y+h/2}" stroke="${INK}" stroke-width="1.6" opacity=".55"/></g>`}
+function wave(y0,amp,col,w=3.4){let d='M44 '+y0;for(let i=1;i<=8;i++)d+=`L${44+i*14.5} ${y0+(i%2?-amp:amp)}`;return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`}
+const COOKIE_CACHE={};
+function cookie(type,label){
+  const key=type+'|'+label;if(COOKIE_CACHE[key])return COOKIE_CACHE[key];
+  const seeds={milk:11,dark:23,pistachio:37,velvet:41,smores:58,kinder:67},r=rng(seeds[type]||5);
+  const pal={milk:['#D58F43','#EBB878'],dark:['#4B2A1F','#7A4A36'],pistachio:['#A8B96B','#D4DE9F'],velvet:['#8F2233','#C93C50'],smores:['#D58F43','#EBB878'],kinder:['#D58F43','#EBB878']}[type];
+  let s=`<path d="${blob(r,90,.12)}" fill="${pal[0]}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  s+=`<path d="${blob(r,76,.1,12)}" fill="${pal[1]}" opacity=".95"/>`;
+  s+=`<path d="M52 66Q62 48 84 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/>`;
+  const put=(n,gap,fn,rm=64)=>scatter(r,n,rm,gap).forEach(([x,y])=>{s+=fn(x,y)});
+  if(type==='milk')put(9,24,(x,y)=>chip(r,x,y,8+r()*4,r()>.5?'#9A5F3C':'#7B4529'));
+  if(type==='dark'){put(9,24,(x,y)=>chip(r,x,y,8+r()*4,'#2A150F'));put(8,16,(x,y)=>`<path d="M${x} ${y-3.5}l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`)}
+  if(type==='pistachio'){put(12,19,(x,y)=>chip(r,x,y,5+r()*3,r()>.5?'#5E8F3F':'#8EBB5A'));s+=wave(96,9,'#FFF4DC');s+=wave(122,-8,'#FFF4DC')}
+  if(type==='velvet'){put(9,22,(x,y)=>chip(r,x,y,7+r()*3,'#FFF1DD'));put(8,16,(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#E56A7A"/>`)}
+  if(type==='smores'){put(3,34,(x,y)=>`<g transform="rotate(${r()*40-20} ${x} ${y})"><rect x="${x-13}" y="${y-13}" width="26" height="26" rx="3" fill="#C99A5B" stroke="${INK}" stroke-width="2.4"/><circle cx="${x-5}" cy="${y-4}" r="1.4" fill="${INK}"/><circle cx="${x+5}" cy="${y+3}" r="1.4" fill="${INK}"/><circle cx="${x-3}" cy="${y+7}" r="1.4" fill="${INK}"/></g>`,58);
+    put(3,32,(x,y)=>`<rect x="${x-10}" y="${y-8}" width="20" height="16" rx="7" fill="#FFF6E6" stroke="${INK}" stroke-width="2.4"/><path d="M${x-8} ${y-3}Q${x} ${y-9} ${x+8} ${y-3}" fill="#D79A5A" stroke="none"/>`,50);s+=wave(106,-7,'#5A2E1D',3)}
+  if(type==='kinder'){put(4,30,(x,y)=>bar(r,x,y,26,13,r()>.4?'#9A6240':'#FFF3DA',r()*80-40),58);put(7,18,(x,y)=>chip(r,x,y,5+r()*2,'#9A6240'),66)}
+  const out=`<svg viewBox="0 0 200 200" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${s}</svg>`;
+  return COOKIE_CACHE[key]=out}
+const tileStyle=p=>`--t:${p.t};--tk:${p.k}`;
+
+/* --- helpers --- */
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aed=n=>'AED '+(Number.isInteger(n)?n:n.toFixed(2));
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}};
+function toast(msg,link){const t=$('#toast');t.innerHTML=esc(msg)+(link?` <a href="${link[1]}">${esc(link[0])}</a>`:'');t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3600)}
+
+/* ===== State, pricing and loyalty rules ===== */
+const KEY='sweetora-demo-v1';
+let S=Object.assign({cart:[],member:null,promo:'',usePoints:false,fulfil:'delivery',form:{},last:null},store.get(KEY,{}));
+const save=()=>store.set(KEY,S);
+
+/* Dubai time (UAE has no daylight saving) */
+function dubai(){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const p=Object.fromEntries(f.formatToParts(new Date()).map(x=>[x.type,x.value]));return{y:+p.year,m:+p.month,d:+p.day,h:(+p.hour)%24,mi:+p.minute}}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function addDays(n,i){const u=new Date(Date.UTC(n.y,n.m-1,n.d+i));return{y:u.getUTCFullYear(),m:u.getUTCMonth()+1,d:u.getUTCDate(),dow:u.getUTCDay()}}
+const p2=n=>String(n).padStart(2,'0');
+function dayOptions(){const n=dubai();return[0,1,2].map(i=>{const a=addDays(n,i);return{value:`${a.y}-${p2(a.m)}-${p2(a.d)}`,label:(i===0?'Today':i===1?'Tomorrow':DOW[a.dow])+` ${a.d} ${MONTHS[a.m-1].slice(0,3)}`}})}
+function canAsap(){const n=dubai(),h=n.h+n.mi/60;return h>=BIZ.open&&h<BIZ.close-1}
+function slotsFor(dateStr,fulfil){const n=dubai(),today=`${n.y}-${p2(n.m)}-${p2(n.d)}`,lead=fulfil==='delivery'?60:30,nowMin=n.h*60+n.mi;
+  return SLOTS.filter(([a,b])=>dateStr!==today||(b*60-30>nowMin+lead)).map(([a,b])=>({value:`${a}-${b}`,label:`${p2(a)}:00 – ${p2(b)}:00`}))}
+function slotText(o){if(!o)return'';const d=dayOptions().find(x=>x.value===o.date);const day=d?d.label:o.date;
+  if(o.slot==='asap')return day+', as soon as possible';const s=SLOTS.find(x=>x[0]+'-'+x[1]===o.slot);return day+(s?`, ${p2(s[0])}:00 – ${p2(s[1])}:00`:'')}
+
+/* Cart */
+const cartCount=()=>S.cart.reduce((a,l)=>a+l.qty,0);
+const subtotal=()=>S.cart.reduce((a,l)=>a+l.qty*byId(l.id).price,0);
+function addToCart(id,q=1){const l=S.cart.find(x=>x.id===id);if(l)l.qty=Math.min(24,l.qty+q);else S.cart.push({id,qty:Math.min(24,q)});save();refreshChrome()}
+function setQty(id,q){const l=S.cart.find(x=>x.id===id);if(!l)return;l.qty=Math.max(0,Math.min(24,q));if(!l.qty)S.cart=S.cart.filter(x=>x.id!==id);save();refreshChrome()}
+
+/* Loyalty (the visible CRM feature) */
+const TIERS=[{n:'Crumb',min:0,perk:'1 point for every AED 1, welcome voucher and a birthday-month voucher.'},
+  {n:'Chip',min:200,perk:'Everything in Crumb, plus early access to new flavours.'},
+  {n:'Golden Batch',min:500,perk:'Everything in Chip, plus free delivery on every order.'}];
+const tierOf=m=>{let t=TIERS[0];TIERS.forEach(x=>{if((m.lifetime||0)>=x.min)t=x});return t};
+const nextTier=m=>TIERS.find(x=>x.min>(m.lifetime||0));
+function promoCheck(code,sub=subtotal()){
+  code=(code||'').trim().toUpperCase();if(!code)return{ok:false,msg:''};
+  const m=S.member;
+  if(code==='WELCOME10'){
+    if(!m)return{ok:false,msg:'WELCOME10 is for Sweetora Rewards members. Join free on the Rewards page.',join:true};
+    if(m.orders.length||m.welcomeUsed)return{ok:false,msg:'WELCOME10 is only valid on your first order.'};
+    if(sub<40)return{ok:false,msg:'WELCOME10 needs an order of AED 40 or more.'};
+    return{ok:true,amount:10,msg:'WELCOME10 applied: AED 10 off.'}}
+  if(code==='BIRTHDAY15'){
+    if(!m)return{ok:false,msg:'BIRTHDAY15 is for Sweetora Rewards members. Join free on the Rewards page.',join:true};
+    if(+m.birthMonth!==dubai().m)return{ok:false,msg:'BIRTHDAY15 is valid during your birthday month only.'};
+    if(sub<45)return{ok:false,msg:'BIRTHDAY15 needs an order of AED 45 or more.'};
+    return{ok:true,amount:15,msg:'BIRTHDAY15 applied: AED 15 off. Happy birthday!'}}
+  return{ok:false,msg:'We do not recognise that code. Check the spelling and try again.'}}
+function eligibleVoucher(){if(!S.member)return null;for(const c of['WELCOME10','BIRTHDAY15']){const r=promoCheck(c);if(r.ok)return{code:c,amount:r.amount}}return null}
+
+/* Price engine: every total on the site comes from here */
+function price(){
+  const sub=subtotal(),pr=promoCheck(S.promo,sub),promo=pr.ok?pr.amount:0,afterPromo=Math.max(0,sub-promo);
+  let blocks=0;if(S.usePoints&&S.member)blocks=Math.max(0,Math.min(Math.floor(S.member.points/BIZ.pointsPerBlock),Math.floor(afterPromo/BIZ.pointValue)));
+  const pointsDisc=blocks*BIZ.pointValue,goods=afterPromo-pointsDisc,perk=S.member&&tierOf(S.member).n==='Golden Batch';
+  const delivery=S.fulfil==='delivery'?((sub>=BIZ.freeDeliveryFrom||perk)?0:BIZ.deliveryFee):0;
+  const total=goods+delivery;
+  return{sub,promo,promoCode:pr.ok?S.promo.trim().toUpperCase():'',pointsDisc,pointsUsed:blocks*BIZ.pointsPerBlock,goods,delivery,perk,total,vat:total/21,earn:Math.floor(goods)}}
+
+function makeRef(){const n=dubai();return`SWT-${String(n.y).slice(2)}${p2(n.m)}${p2(n.d)}-${String(Math.floor(1000+Math.random()*9000))}`}
+
+/* Header, badges and mobile cart bar */
+function refreshChrome(){
+  const c=cartCount(),pill=$('#ptsPill'),hash=location.hash.replace('#','')||'home';
+  $('#cartCount').textContent=c;
+  if(S.member){pill.innerHTML=`${S.member.points} pts<span class="sr"> reward points</span>`;pill.classList.add('on')}else pill.classList.remove('on');
+  const bar=$('#cartBar'),hide=['cart','checkout','confirmation'].includes(hash);
+  bar.classList.toggle('on',c>0&&!hide);$('#cartBarTxt').textContent=`${c} item${c===1?'':'s'} · ${aed(subtotal())}`}
+
+const VIEWS={};
+
+/* ===== Views A: home, shop, product ===== */
+const card=p=>`<article class="card">
+  <div class="tile" style="${tileStyle(p)}"><a class="cover" href="#product-${p.id}" aria-label="View ${esc(p.name)}"></a><span class="tag">${esc(p.badge)}</span>${cookie(p.type,p.name)}</div>
+  <div class="card-b"><h3><a href="#product-${p.id}">${esc(p.name)}</a></h3><p class="muted small">${esc(p.short)}</p>
+  <div class="card-f"><span class="price num">${aed(p.price)}</span><button class="btn btn-sm btn-primary" data-add="${p.id}" aria-label="Add to cart, ${esc(p.name)}">Add to cart</button></div></div></article>`;
+
+function setLD(obj){let s=$('#ld');if(!s){s=document.createElement('script');s.type='application/ld+json';s.id='ld';document.body.appendChild(s)}s.textContent=JSON.stringify(obj)}
+
+VIEWS.home=()=>{
+  const m=S.member;
+  setLD({'@context':'https://schema.org','@type':'Bakery',name:'Sweetora',description:'Premium cookies baked fresh in Ras Al Khaimah.',address:{'@type':'PostalAddress',addressRegion:'Ras Al Khaimah',addressCountry:'AE'},priceRange:'AED 12-18',servesCuisine:'Cookies'});
+  return{title:'Sweetora | Premium cookies in Ras Al Khaimah',html:`
+  <section class="hero" aria-labelledby="h1">
+    <div>
+      <p class="eyebrow">Baked fresh in Ras Al Khaimah</p>
+      <h1 id="h1" style="margin-top:12px">Premium cookies, <em>ordered in a few taps.</em></h1>
+      <p class="lead">Six flavours, baked fresh every day. Choose delivery across RAK or collect warm from our store, and skip the waiting for a reply on WhatsApp.</p>
+      <div class="cta"><a class="btn btn-primary" href="#shop">Shop cookies</a>${m?`<a class="btn" href="#rewards">You have ${m.points} points</a>`:`<a class="btn" href="#rewards">Join Sweetora Rewards</a>`}</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="c c1">${cookie('pistachio','')}</div><div class="c c2">${cookie('velvet','')}</div><div class="c c3">${cookie('smores','')}</div>
+      <div class="stamp">Baked<br>fresh<br>daily</div>
+    </div>
+  </section>
+  <div class="strip">
+    <div><b>Delivery or collection</b><span class="muted small">Delivery across Ras Al Khaimah, or collect from our store in about 30 minutes.</span></div>
+    <div><b>Clear prices</b><span class="muted small">AED 12 to AED 18 per cookie, VAT included. No surprises at checkout.</span></div>
+    <div><b>Rewards on every order</b><span class="muted small">Earn 1 point for every AED 1 and swap points for money off.</span></div>
+  </div>
+  <section class="section" style="margin-top:0" aria-labelledby="fl"><div class="section-head"><div><p class="eyebrow">The menu</p><h2 id="fl" style="margin-top:8px">Pick your flavour</h2></div><a class="btn btn-sm" href="#shop">Filter and sort</a></div>
+    <div class="grid shelf">${PRODUCTS.map(card).join('')}</div></section>
+  <section class="section" aria-labelledby="hw"><h2 id="hw">How ordering works</h2>
+    <ol class="grid list" style="margin-top:22px;counter-reset:s">
+      ${[['Choose your cookies','Add flavours to your cart. Prices and allergens are on every product page.'],['Pick delivery or collection','Select a day and time that suits you. Delivery is free over AED 80.'],['Pay and get your reference','Pay by card or cash, then keep your order reference for any questions.']].map((x,i)=>`<li class="panel"><span class="step-n">${i+1}</span><h3 style="margin-top:12px">${x[0]}</h3><p class="muted" style="margin-top:6px">${x[1]}</p></li>`).join('')}
+    </ol></section>
+  <section class="section panel" style="background:var(--brand-soft)" aria-labelledby="rw"><div class="two" style="align-items:center">
+    <div><p class="eyebrow">Sweetora Rewards</p><h2 id="rw" style="margin-top:8px">Free to join. Sweet to keep.</h2>
+    <p style="margin-top:12px;max-width:44ch">Get AED 10 off your first order, earn points on every purchase, and receive a voucher in your birthday month.</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end"><a class="btn btn-dark" href="#rewards">${m?'View my rewards':'Join now'}</a></div></div></section>
+  <section class="section" aria-labelledby="vs"><h2 id="vs">Visit the store</h2>
+    <div class="panel" style="margin-top:18px"><p><b>${esc(BIZ.store)}</b></p><p class="muted" style="margin-top:6px">Open daily, ${BIZ.open}:00 to ${BIZ.close}:00. Ordered online? Choose store collection at checkout and we will have it ready.</p></div></section>`}};
+
+VIEWS.shop=()=>{
+  setLD({'@context':'https://schema.org','@type':'ItemList',itemListElement:PRODUCTS.map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Product',name:p.name,description:p.short,offers:{'@type':'Offer',price:p.price,priceCurrency:'AED',availability:'https://schema.org/InStock'}}}))});
+  return{title:'Shop premium cookies | Sweetora',html:`
+  <div class="page-head"><p class="eyebrow">Shop</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Our cookies</h1><p class="muted">All prices include 5% VAT. Every cookie is baked in a kitchen that also handles nuts, milk, egg, wheat and soy.</p></div>
+  <div class="toolbar"><div class="chips" role="group" aria-label="Filter cookies">
+    ${[['all','All'],['chocolate','Chocolate'],['nutty','Contains nuts'],['signature','Signature']].map((c,i)=>`<button class="chip" data-f="${c[0]}" aria-pressed="${i===0}">${c[1]}</button>`).join('')}</div>
+    <label class="small" style="display:flex;gap:8px;align-items:center">Sort by <select id="sort"><option value="feat">Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></label></div>
+  <p class="muted small" id="count" role="status" aria-live="polite" style="margin-bottom:14px"></p>
+  <div class="grid shelf" id="grid"></div>`,
+  bind(){let f='all',so='feat';const draw=()=>{let l=PRODUCTS.filter(p=>f==='all'||p.tags.includes(f));
+      if(so==='lo')l=[...l].sort((a,b)=>a.price-b.price);if(so==='hi')l=[...l].sort((a,b)=>b.price-a.price);
+      $('#grid').innerHTML=l.map(card).join('');$('#count').textContent=`Showing ${l.length} of ${PRODUCTS.length} cookies`};
+    $$('[data-f]').forEach(b=>b.onclick=()=>{f=b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+    $('#sort').onchange=e=>{so=e.target.value;draw()};draw()}}};
+
+VIEWS.product=id=>{
+  const p=byId(id);if(!p)return null;const others=PRODUCTS.filter(x=>x.id!==p.id).slice(0,3);
+  setLD({'@context':'https://schema.org','@type':'Product',name:p.name,description:p.desc,brand:{'@type':'Brand',name:'Sweetora'},offers:{'@type':'Offer',price:p.price,priceCurrency:'AED',availability:'https://schema.org/InStock'}});
+  return{title:`${p.name} | Sweetora`,html:`
+  <p class="crumb"><a href="#shop">Shop</a> / ${esc(p.name)}</p>
+  <div class="pdp" style="margin-top:14px">
+    <div class="tile" style="${tileStyle(p)}"><span class="tag">${esc(p.badge)}</span>${cookie(p.type,p.name)}</div>
+    <div>
+      <h1 style="font-size:clamp(2rem,5vw,3.2rem)">${esc(p.name)}</h1>
+      <p class="price num" style="font-size:1.8rem;margin-top:10px">${aed(p.price)} <span class="muted small" style="font-family:var(--font-body);font-weight:400">incl. VAT</span></p>
+      <p style="margin-top:14px;max-width:52ch">${esc(p.desc)}</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:22px">
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" id="qm" aria-label="Decrease quantity">−</button><output id="q" aria-live="polite">1</output><button type="button" id="qp" aria-label="Increase quantity">+</button></div>
+        <button class="btn btn-primary" id="addBtn" style="flex:1;min-width:200px">Add to cart · <span id="addPrice" class="num">${aed(p.price)}</span></button></div>
+      <p class="small muted" style="margin-top:10px">${S.member?`You will earn ${p.price} points per cookie.`:`<a href="#rewards">Join Rewards</a> to earn ${p.price} points per cookie.`}</p>
+      <div class="facts">
+        <div class="fact"><b>Allergens</b><p class="small" style="margin-top:4px">Contains: ${p.contains.map(esc).join(', ')}.<br>Made in a kitchen that also handles other nuts and peanuts.</p></div>
+        <div class="fact"><b>Ingredients</b><p class="small" style="margin-top:4px">${esc(p.ing)}</p></div>
+        <div class="fact"><b>Storage</b><p class="small" style="margin-top:4px">Best on the day it is baked. Keep airtight for up to 3 days. Warm for 10 seconds to bring back the soft centre.</p></div>
+        <div class="fact"><b>Delivery and collection</b><p class="small" style="margin-top:4px">Delivery across Ras Al Khaimah, free over AED 80. Collection from our store is ready in about 30 minutes.</p></div>
+      </div></div></div>
+  <section class="section" aria-labelledby="ym"><h2 id="ym">You may also like</h2><div class="grid shelf rel" style="margin-top:20px">${others.map(card).join('')}</div></section>`,
+  bind(){let q=1;const up=()=>{$('#q').textContent=q;$('#addPrice').textContent=aed(q*p.price)};
+    $('#qm').onclick=()=>{q=Math.max(1,q-1);up()};$('#qp').onclick=()=>{q=Math.min(24,q+1);up()};
+    $('#addBtn').onclick=()=>{addToCart(p.id,q);toast(`${q} × ${p.name} added`,['View cart','#cart']);q=1;up()}}}};
+
+/* ===== Views B1: summary helpers and cart ===== */
+const money2=n=>'AED '+n.toFixed(2);
+function summaryHtml(co){
+  const P=price(),m=S.member,left=BIZ.freeDeliveryFrom-P.sub,showBar=!P.perk&&left>0&&(!co||S.fulfil==='delivery');
+  return`<div class="sum">
+    <div><span>Subtotal</span><span class="num">${aed(P.sub)}</span></div>
+    ${P.promo?`<div class="disc"><span>Voucher ${esc(P.promoCode)}</span><span class="num">−${aed(P.promo)}</span></div>`:''}
+    ${P.pointsDisc?`<div class="disc"><span>${P.pointsUsed} points</span><span class="num">−${aed(P.pointsDisc)}</span></div>`:''}
+    <div><span>Delivery</span><span class="num">${co?(S.fulfil==='pickup'?'Free (collection)':(P.delivery?aed(P.delivery):'Free')):'Calculated at checkout'}</span></div>
+    <div class="tot"><span>${co?'Total':'Estimated total'}</span><span class="num" id="totalVal">${aed(co?P.total:P.goods)}</span></div>
+    <p class="small muted">Includes 5% VAT of ${money2(co?P.vat:P.goods/21)}</p>
+    ${P.perk?`<p class="small"><b>Golden Batch perk:</b> delivery is free for you.</p>`:''}
+    ${m?`<p class="small">You will earn <b>${P.earn} points</b> on this order.</p>`:`<p class="small">Members would earn <b>${P.earn} points</b> on this order. <a href="#rewards">Join free</a></p>`}
+    ${showBar?`<div><p class="small" style="margin-bottom:6px">Add <b>${aed(left)}</b> more for free delivery.</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${BIZ.freeDeliveryFrom}" aria-valuenow="${P.sub}" aria-label="Progress to free delivery"><i style="width:${Math.min(100,P.sub/BIZ.freeDeliveryFrom*100)}%"></i></div></div>`:''}
+  </div>`}
+
+function promoBoxHtml(){
+  const m=S.member,ev=eligibleVoucher();
+  return`<div class="form" style="margin-top:16px">
+    <div class="field"><label for="promo">Voucher or promo code</label>
+      <div style="display:flex;gap:8px"><input id="promo" autocomplete="off" value="${esc(S.promo)}" placeholder="e.g. WELCOME10" aria-describedby="promoMsg"><button type="button" class="btn btn-sm" id="promoBtn">Apply</button></div>
+      <div class="small" id="promoMsg" role="status" aria-live="polite"></div>
+      ${ev&&S.promo.toUpperCase()!==ev.code?`<button type="button" class="link-btn" id="useV" style="text-align:left">Apply my voucher ${ev.code} (AED ${ev.amount} off)</button>`:''}</div>
+    ${m&&m.points>=BIZ.pointsPerBlock?`<label class="opt"><input type="checkbox" id="usePts" ${S.usePoints?'checked':''}><span><b>Use my points</b><br><span class="small muted">You have ${m.points} points. Every ${BIZ.pointsPerBlock} points takes AED ${BIZ.pointValue} off.</span></span></label>`:''}
+  </div>`}
+
+function bindPromo(refresh){
+  const msg=t=>{$('#promoMsg').textContent=t};
+  const apply=code=>{S.promo=code.trim().toUpperCase();save();const r=promoCheck(S.promo);if(!S.promo)msg('');else msg(r.msg);const uv=$('#useV');if(uv)uv.hidden=!!r.ok;if(!r.ok&&S.promo&&!r.join)$('#promoMsg').style.color='var(--err)';else $('#promoMsg').style.color=r.ok?'var(--ok)':'var(--ink2)';refresh()};
+  $('#promoBtn').onclick=()=>apply($('#promo').value);
+  $('#promo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply(e.target.value)}};
+  const u=$('#useV');if(u)u.onclick=()=>{const ev=eligibleVoucher();if(ev)apply(ev.code)};
+  const up=$('#usePts');if(up)up.onchange=e=>{S.usePoints=e.target.checked;save();refresh()};
+  if(S.promo){const r=promoCheck(S.promo);msg(r.msg);$('#promoMsg').style.color=r.ok?'var(--ok)':'var(--err)'}}
+
+VIEWS.cart=()=>{
+  if(!S.cart.length)return{title:'Your cart | Sweetora',html:`
+    <div class="page-head"><p class="eyebrow">Cart</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Your cart</h1></div>
+    <div class="panel" style="text-align:center;padding:40px 20px"><div style="width:140px;margin:0 auto">${cookie('milk','')}</div>
+      <h2 style="margin-top:14px;font-size:1.6rem">Your cart is empty</h2><p class="muted" style="margin-top:8px">Add a few cookies and they will wait for you here.</p>
+      <a class="btn btn-primary" style="margin-top:18px" href="#shop">Browse cookies</a></div>`};
+  return{title:'Your cart | Sweetora',html:`
+    <div class="page-head"><p class="eyebrow">Cart</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Your cart</h1></div>
+    <div class="two"><div><div class="panel" id="lines"></div><p style="margin-top:14px"><a href="#shop">← Keep shopping</a></p></div>
+    <aside class="sticky"><div class="panel"><h2 style="font-size:1.4rem;margin-bottom:12px">Order summary</h2><div id="sumBox"></div>${promoBoxHtml()}
+      <a class="btn btn-primary btn-block" id="toCo" href="#checkout" style="margin-top:18px">Go to checkout</a>
+      <p class="small muted" style="margin-top:10px">Delivery needs a minimum order of ${aed(BIZ.minDelivery)}. Collection has no minimum.</p></div></aside></div>`,
+  bind(){
+    const lines=()=>{$('#lines').innerHTML=S.cart.map(l=>{const p=byId(l.id);return`<div class="line" data-id="${p.id}">
+      <div class="tile" style="${tileStyle(p)}">${cookie(p.type,'')}</div>
+      <div><a href="#product-${p.id}" style="text-decoration:none"><b style="font-family:var(--font-display)">${esc(p.name)}</b></a><div class="small muted num">${aed(p.price)} each</div>
+        <div class="qty" style="margin-top:8px" role="group" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-q="-1" aria-label="Decrease quantity of ${esc(p.name)}">−</button><output>${l.qty}</output><button type="button" data-q="1" aria-label="Increase quantity of ${esc(p.name)}">+</button></div></div>
+      <div class="line-r"><b class="num">${aed(l.qty*p.price)}</b><button type="button" class="link-btn" data-rm aria-label="Remove ${esc(p.name)} from cart">Remove</button></div></div>`}).join('')};
+    const refresh=()=>{if(!S.cart.length){route();return}$('#sumBox').innerHTML=summaryHtml(false)};
+    $('#lines').onclick=e=>{const row=e.target.closest('.line');if(!row)return;const id=row.dataset.id,l=S.cart.find(x=>x.id===id);
+      if(e.target.closest('[data-rm]')){setQty(id,0);toast(`${byId(id).name} removed`)}
+      else{const b=e.target.closest('[data-q]');if(!b)return;setQty(id,l.qty+(+b.dataset.q))}
+      if(!S.cart.length){route();return}lines();refresh()};
+    lines();$('#sumBox').innerHTML=summaryHtml(false);
+    bindPromo(refresh)}}};
+
+/* ===== Views B2: checkout ===== */
+const fld=(id,label,attrs='',hint='')=>`<div class="field" id="f-${id}"><label for="${id}">${label}</label><input id="${id}" name="${id}" ${attrs} aria-describedby="e-${id}"><span class="err" id="e-${id}"></span>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+const luhn=n=>{let s=0,d=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(d){x*=2;if(x>9)x-=9}s+=x;d=!d}return n.length>=13&&s%10===0};
+const normPhone=v=>{const d=String(v||'').replace(/[\s\-()]/g,'');return /^(?:\+?971|0)?5\d{8}$/.test(d)?'+971'+d.replace(/^(?:\+?971|0)/,''):null};
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+VIEWS.checkout=()=>{
+  if(!S.cart.length)return{redirect:'cart'};
+  const m=S.member,f=Object.assign({},S.form,m?{name:m.name,email:m.email,phone:m.phone}:{});
+  const days=dayOptions();
+  return{title:'Checkout | Sweetora',html:`
+  <div class="page-head"><p class="eyebrow">Checkout</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Almost there</h1>
+    <div class="note info"><b>Demo mode.</b> No real payment is taken. Use the test card button, or any card number that passes the check digit. Never enter real card details.</div></div>
+  <form id="coForm" novalidate class="two">
+    <div>
+      <div class="errsum note err" id="errSum" role="alert" tabindex="-1"></div>
+      <section class="panel" aria-labelledby="s1"><div class="step-h"><span class="step-n">1</span><h2 id="s1" style="font-size:1.35rem">Your details</h2></div><div class="form">
+        ${fld('name','Full name','autocomplete="name" required value="'+esc(f.name||'')+'"')}
+        <div class="row2">${fld('phone','Mobile number','type="tel" inputmode="tel" autocomplete="tel" required placeholder="050 123 4567" value="'+esc(f.phone||'')+'"','We text order updates here.')}
+        ${fld('email','Email','type="email" autocomplete="email" required value="'+esc(f.email||'')+'"','For your order confirmation.')}</div></div></section>
+      <section class="panel" aria-labelledby="s2"><div class="step-h"><span class="step-n">2</span><h2 id="s2" style="font-size:1.35rem">Delivery or collection</h2></div><div class="form">
+        <div class="opts" role="radiogroup" aria-label="Fulfilment method">
+          <label class="opt"><input type="radio" name="fulfil" value="delivery" ${S.fulfil==='delivery'?'checked':''}><span><b>Delivery in Ras Al Khaimah</b><br><span class="small muted">${aed(BIZ.deliveryFee)}, free over ${aed(BIZ.freeDeliveryFrom)}. Minimum order ${aed(BIZ.minDelivery)}.</span></span></label>
+          <label class="opt"><input type="radio" name="fulfil" value="pickup" ${S.fulfil==='pickup'?'checked':''}><span><b>Collect from our store</b><br><span class="small muted">Free. ${esc(BIZ.store)}</span></span></label></div>
+        <div class="field" id="f-fulfil"><span class="err" id="e-fulfil" role="alert"></span></div>
+        <div id="addrBox" class="form">
+          <div class="field" id="f-area"><label for="area">Area</label><select id="area" name="area" style="width:100%" aria-describedby="e-area"><option value="">Choose your area</option>${AREAS.map(a=>`<option ${f.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select><span class="err" id="e-area"></span></div>
+          ${fld('addr','Building or villa and street','autocomplete="street-address" value="'+esc(f.addr||'')+'"','For example: Villa 12, Street 5.')}
+          ${fld('dnotes','Delivery notes (optional)','maxlength="120" value="'+esc(f.dnotes||'')+'"','Landmark, gate code or parking tips.')}</div>
+        <div class="row2"><div class="field"><label for="day">Day</label><select id="day" style="width:100%">${days.map(d=>`<option value="${d.value}">${d.label}</option>`).join('')}</select></div>
+          <div class="field" id="f-slot"><label for="slot">Time</label><select id="slot" style="width:100%" aria-describedby="e-slot"></select><span class="err" id="e-slot"></span></div></div>
+        <label class="opt"><input type="checkbox" id="gift"><span><b>This is a gift</b><br><span class="small muted">Add a short note and we will include it with the order.</span></span></label>
+        <div class="field" id="giftBox" hidden><label for="giftNote">Gift note</label><textarea id="giftNote" maxlength="120" placeholder="Happy birthday!"></textarea><span class="hint"><span id="giftLeft">120</span> characters left</span></div></div></section>
+      <section class="panel" aria-labelledby="s3"><div class="step-h"><span class="step-n">3</span><h2 id="s3" style="font-size:1.35rem">Payment</h2></div><div class="form">
+        <div class="opts" role="radiogroup" aria-label="Payment method">
+          <label class="opt"><input type="radio" name="pay" value="card" checked><span><b>Card</b><br><span class="small muted">Visa, Mastercard or American Express (simulated).</span></span></label>
+          <label class="opt"><input type="radio" name="pay" value="cash"><span><b id="cashT">Pay with cash</b><br><span class="small muted" id="cashS"></span></span></label></div>
+        <div id="cardBox" class="form">
+          ${fld('cname','Name on card','autocomplete="cc-name"')}
+          ${fld('cnum','Card number','inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23"')}
+          <div class="row2">${fld('cexp','Expiry (MM/YY)','inputmode="numeric" autocomplete="cc-exp" placeholder="12/29" maxlength="5"')}${fld('ccvc','CVC','inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"')}</div>
+          <button type="button" class="link-btn" id="testCard" style="text-align:left">Fill in the test card</button></div></div></section>
+    </div>
+    <aside class="sticky"><div class="panel"><h2 style="font-size:1.4rem;margin-bottom:12px">Your order</h2>
+      <ul class="list" style="margin-bottom:14px">${S.cart.map(l=>{const p=byId(l.id);return`<li style="display:flex;justify-content:space-between;gap:10px"><span>${l.qty} × ${esc(p.name)}</span><span class="num">${aed(l.qty*p.price)}</span></li>`}).join('')}</ul>
+      <div id="sumBox"></div>${promoBoxHtml()}
+      <div class="note err" id="payErr" role="alert" hidden style="margin-top:14px"></div>
+      <button class="btn btn-primary btn-block" id="placeBtn" type="submit" style="margin-top:16px"></button>
+      <p class="small muted" style="margin-top:10px">By placing your order you agree to our <a href="#policies">delivery, returns and privacy policies</a>.</p></div></aside>
+  </form>`,
+  bind(){
+    const sel=n=>($(`input[name=${n}]:checked`)||{}).value;
+    const setErr=(id,msg)=>{const f=$('#f-'+id),e=$('#e-'+id);if(!f)return;f.classList.toggle('bad',!!msg);e.textContent=msg||'';const i=$('#'+id);if(i)i.setAttribute('aria-invalid',!!msg)};
+    const syncSlots=()=>{const so=slotsFor($('#day').value,S.fulfil);let h='';
+      if($('#day').value===dayOptions()[0].value&&canAsap())h+=`<option value="asap">As soon as possible (${S.fulfil==='delivery'?'60 to 90':'about 30'} min)</option>`;
+      h+=so.map(s=>`<option value="${s.value}">${s.label}</option>`).join('');$('#slot').innerHTML=h||'<option value="">No slots left today</option>'};
+    const label=()=>{const P=price();$('#placeBtn').innerHTML=`${sel('pay')==='cash'?'Place order':'Pay'} · ${aed(P.total)}`};
+    const refresh=()=>{$('#sumBox').innerHTML=summaryHtml(true);label()};
+    const mode=()=>{S.fulfil=sel('fulfil');save();$('#addrBox').hidden=S.fulfil!=='delivery';
+      $('#cashT').textContent=S.fulfil==='delivery'?'Cash on delivery':'Pay at the store';$('#cashS').textContent=S.fulfil==='delivery'?'Pay the driver when your order arrives.':'Pay when you collect your order.';
+      setErr('fulfil','');syncSlots();refresh()};
+    const pay=()=>{$('#cardBox').hidden=sel('pay')!=='card';label()};
+    $$('input[name=fulfil]').forEach(r=>r.onchange=mode);$$('input[name=pay]').forEach(r=>r.onchange=pay);$('#day').onchange=syncSlots;
+    $('#gift').onchange=e=>{$('#giftBox').hidden=!e.target.checked};
+    $('#giftNote').oninput=e=>{$('#giftLeft').textContent=120-e.target.value.length};
+    $('#cnum').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,19);e.target.value=d.replace(/(.{4})/g,'$1 ').trim()};
+    $('#cexp').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,4);if(d.length>2)d=d.slice(0,2)+'/'+d.slice(2);e.target.value=d};
+    $('#testCard').onclick=()=>{$('#cname').value=$('#name').value||'Test Customer';$('#cnum').value='4242 4242 4242 4242';$('#cexp').value='12/30';$('#ccvc').value='123';['cname','cnum','cexp','ccvc'].forEach(i=>setErr(i,''))};
+    ['name','phone','email','area','addr','cname','cnum','cexp','ccvc'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener('input',()=>setErr(id,''))});
+    bindPromo(refresh);mode();pay();
+
+    const validate=()=>{const er=[];const add=(id,msg)=>{setErr(id,msg);if(msg)er.push({id,msg})};
+      add('name',$('#name').value.trim().length<2?'Enter your full name.':'');
+      add('phone',normPhone($('#phone').value)?'':'Enter a UAE mobile number, for example 050 123 4567.');
+      add('email',EMAIL.test($('#email').value.trim())?'':'Enter a valid email address, for example name@example.com.');
+      const P=price();setErr('fulfil','');
+      if(S.fulfil==='delivery'){add('area',$('#area').value?'':'Choose your delivery area.');add('addr',$('#addr').value.trim().length<4?'Enter your building or villa and street.':'');
+        if(P.sub<BIZ.minDelivery){const msg=`Delivery needs a minimum order of ${aed(BIZ.minDelivery)}. Add ${aed(BIZ.minDelivery-P.sub)} more or choose collection.`;$('#f-fulfil').classList.add('bad');$('#e-fulfil').textContent=msg;er.push({id:'fulfil',msg})}}
+      else{setErr('area','');setErr('addr','')}
+      add('slot',$('#slot').value?'':'Choose another day. Nothing is available today.');
+      if(sel('pay')==='card'){const n=$('#cnum').value.replace(/\s/g,''),ex=$('#cexp').value.match(/^(\d{2})\/(\d{2})$/),d=dubai();
+        add('cname',$('#cname').value.trim().length<2?'Enter the name on the card.':'');
+        add('cnum',luhn(n)?'':'Enter a valid card number.');
+        add('cexp',ex&&+ex[1]>=1&&+ex[1]<=12&&(2000+ +ex[2]>d.y||(2000+ +ex[2]===d.y&&+ex[1]>=d.m))?'':'Enter a future expiry date as MM/YY.');
+        add('ccvc',/^\d{3,4}$/.test($('#ccvc').value)?'':'Enter the 3 or 4 digit security code.')}
+      const box=$('#errSum');if(er.length){box.innerHTML=`<b>Please fix ${er.length} item${er.length>1?'s':''}:</b><ul style="margin:6px 0 0;padding-left:18px">${er.map(x=>`<li><a href="#" data-go="${x.id}">${esc(x.msg)}</a></li>`).join('')}</ul>`;box.classList.add('on')}else box.classList.remove('on');
+      return er};
+    $('#errSum').onclick=e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=$('#'+a.dataset.go)||$('#f-'+a.dataset.go);if(t){t.scrollIntoView({block:'center'});t.focus&&t.focus()}};
+
+    $('#coForm').onsubmit=e=>{e.preventDefault();$('#payErr').hidden=true;const er=validate();
+      if(er.length){$('#errSum').focus();$('#errSum').scrollIntoView({block:'center'});return}
+      const btn=$('#placeBtn'),card=sel('pay')==='card',num=$('#cnum').value.replace(/\s/g,'');
+      btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span> '+(card?'Processing payment…':'Placing order…');
+      setTimeout(()=>{
+        if(card&&num==='4000000000000002'){btn.disabled=false;label();const pe=$('#payErr');pe.hidden=false;pe.innerHTML='<b>Card declined (simulated).</b> No money was taken and your cart is saved. Try the test card 4242 4242 4242 4242 or choose cash.';pe.scrollIntoView({block:'center'});return}
+        const P=price(),n=dubai(),o={ref:makeRef(),at:`${n.y}-${p2(n.m)}-${p2(n.d)} ${p2(n.h)}:${p2(n.mi)}`,name:$('#name').value.trim(),email:$('#email').value.trim(),phone:normPhone($('#phone').value),
+          items:S.cart.map(l=>({id:l.id,name:byId(l.id).name,qty:l.qty,price:byId(l.id).price})),fulfil:S.fulfil,when:{date:$('#day').value,slot:$('#slot').value},
+          area:S.fulfil==='delivery'?$('#area').value:'',addr:S.fulfil==='delivery'?$('#addr').value.trim():'',gift:$('#gift').checked?$('#giftNote').value.trim():'',
+          pay:card?'card':'cash',last4:card?num.slice(-4):'',sub:P.sub,promoCode:P.promoCode,promo:P.promo,pointsUsed:P.pointsUsed,pointsDisc:P.pointsDisc,delivery:P.delivery,total:P.total,vat:P.vat,earn:S.member?P.earn:0};
+        S.form={name:o.name,email:o.email,phone:o.phone,area:$('#area').value,addr:$('#addr').value.trim()};
+        if(S.member){const mm=S.member;mm.points=mm.points-o.pointsUsed+o.earn;mm.lifetime=(mm.lifetime||0)+o.earn;mm.orders.unshift(o);if(o.promoCode==='WELCOME10')mm.welcomeUsed=true}
+        S.last=o;S.cart=[];S.promo='';S.usePoints=false;save();location.hash='confirmation'},1300)};
+  }}};
+
+/* ===== Views B3: order confirmation ===== */
+VIEWS.confirmation=()=>{
+  const o=S.last;if(!o)return{redirect:'home'};
+  const first=esc(o.name.split(' ')[0]),deliv=o.fulfil==='delivery';
+  return{title:'Order confirmed | Sweetora',html:`
+  <div class="page-head"><p class="eyebrow" style="color:var(--ok)">Order confirmed</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Thank you, ${first}!</h1>
+    <p class="muted">We have received your order and the kitchen is on it. A confirmation was sent to ${esc(o.email)} (simulated in this prototype).</p></div>
+  <div class="two"><div>
+    <section class="panel" aria-labelledby="rf"><h2 id="rf" style="font-size:1.1rem" class="muted">Your order reference</h2>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="ref" id="refTxt">${esc(o.ref)}</span><button class="btn btn-sm" id="copyRef" type="button">Copy reference</button></div>
+      <p class="small muted" style="margin-top:10px">Quote this reference if you contact us about your order.</p></section>
+    <section class="panel" aria-labelledby="st"><h2 id="st" style="font-size:1.35rem">Order status</h2>
+      <div class="track" style="margin-top:12px"><div class="on">✓ Received</div><div>Baking</div><div>${deliv?'Out for delivery':'Ready to collect'}</div></div>
+      <p class="small muted" style="margin-top:10px">Prototype note: live status updates and delivery tracking are not part of this student prototype.</p></section>
+    <section class="panel" aria-labelledby="fu"><h2 id="fu" style="font-size:1.35rem">${deliv?'Delivery':'Collection'}</h2>
+      <p style="margin-top:8px"><b>${esc(slotText(o.when))}</b></p>
+      <p class="muted">${deliv?esc(o.addr)+', '+esc(o.area)+', Ras Al Khaimah':esc(BIZ.store)}</p>
+      ${o.gift?`<p class="small" style="margin-top:10px"><b>Gift note:</b> “${esc(o.gift)}”</p>`:''}
+      <p class="small muted" style="margin-top:10px">Payment: ${o.pay==='card'?`card ending ${esc(o.last4)} (simulated)`:(deliv?'cash on delivery':'pay at the store')}</p></section>
+    ${S.member?`<section class="panel" style="background:var(--brand-soft)"><h2 style="font-size:1.35rem">+${o.earn} points earned</h2><p style="margin-top:6px">Your balance is now <b>${S.member.points} points</b>. <a href="#rewards">View my rewards</a></p></section>`
+    :`<section class="panel" style="background:var(--brand-soft)"><h2 style="font-size:1.35rem">You could have earned ${Math.floor(o.sub-o.promo-o.pointsDisc)} points</h2><p style="margin-top:6px">Join Sweetora Rewards free to collect points on your next order and get a birthday voucher.</p><a class="btn btn-dark btn-sm" style="margin-top:12px" href="#rewards">Join Rewards</a></section>`}
+  </div>
+  <aside class="sticky"><div class="panel"><h2 style="font-size:1.35rem;margin-bottom:12px">Order summary</h2>
+    <ul class="list" style="margin-bottom:14px">${o.items.map(i=>`<li style="display:flex;justify-content:space-between;gap:10px"><span>${i.qty} × ${esc(i.name)}</span><span class="num">${aed(i.qty*i.price)}</span></li>`).join('')}</ul>
+    <div class="sum"><div><span>Subtotal</span><span class="num">${aed(o.sub)}</span></div>
+      ${o.promo?`<div class="disc"><span>Voucher ${esc(o.promoCode)}</span><span class="num">−${aed(o.promo)}</span></div>`:''}
+      ${o.pointsDisc?`<div class="disc"><span>${o.pointsUsed} points</span><span class="num">−${aed(o.pointsDisc)}</span></div>`:''}
+      <div><span>Delivery</span><span class="num">${o.delivery?aed(o.delivery):'Free'}</span></div>
+      <div class="tot"><span>Total</span><span class="num" id="paidTotal">${aed(o.total)}</span></div>
+      <p class="small muted">Includes 5% VAT of ${money2(o.vat)}</p></div>
+    <a class="btn btn-primary btn-block" href="#shop" style="margin-top:18px">Order more cookies</a></div></aside></div>`,
+  bind(){$('#copyRef').onclick=async()=>{try{await navigator.clipboard.writeText(o.ref);toast('Reference copied')}catch(e){const r=document.createRange();r.selectNodeContents($('#refTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Reference selected. Press Ctrl+C or copy to save it.')}}}}};
+
+/* ===== Views C1: Sweetora Rewards (CRM feature) ===== */
+const fmtAt=s=>{const m=String(s).match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/);return m?`${+m[3]} ${MONTHS[+m[2]-1].slice(0,3)} ${m[1]}, ${m[4]}`:s};
+function favourite(m){const c={};m.orders.forEach(o=>o.items.forEach(i=>c[i.id]=(c[i.id]||0)+i.qty));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return top?{top:byId(top[0]),next:PRODUCTS.find(p=>!c[p.id])}:null}
+
+VIEWS.rewards=()=>{
+  const m=S.member;
+  if(!m)return{title:'Sweetora Rewards | Sweetora',html:`
+  <div class="two" style="align-items:start"><div>
+    <p class="eyebrow">Sweetora Rewards</p><h1 style="font-size:clamp(2.2rem,6vw,3.8rem);margin-top:10px">Join free and get <span style="color:var(--brand)">AED 10 off</span> your first order</h1>
+    <ul class="list" style="margin-top:22px;max-width:46ch">
+      ${[['Points on every order','Earn 1 point for every AED 1. Every 100 points takes AED 5 off.'],['A voucher in your birthday month','AED 15 off an order of AED 45 or more.'],['Your details saved','Check out faster and see all your past orders in one place.'],['Three tiers','Crumb, Chip and Golden Batch. Golden Batch members get free delivery.']].map(x=>`<li class="panel" style="padding:14px 16px"><b style="font-family:var(--font-display)">${x[0]}</b><div class="small muted">${x[1]}</div></li>`).join('')}</ul></div>
+    <form id="joinForm" class="panel" novalidate aria-labelledby="jt"><h2 id="jt" style="font-size:1.5rem;margin-bottom:14px">Create your profile</h2><div class="form">
+      ${fld('jname','Full name','autocomplete="name" required')}
+      ${fld('jemail','Email','type="email" autocomplete="email" required')}
+      ${fld('jphone','Mobile number','type="tel" inputmode="tel" autocomplete="tel" required placeholder="050 123 4567"')}
+      <div class="field"><label for="jbm">Birthday month (optional)</label><select id="jbm" style="width:100%"><option value="">Prefer not to say</option>${MONTHS.map((x,i)=>`<option value="${i+1}">${x}</option>`).join('')}</select><span class="hint">We only use the month, to send your birthday voucher.</span></div>
+      <label class="opt"><input type="checkbox" id="jconsent"><span><b>Send me offers</b><br><span class="small muted">Optional. New flavours and member offers by email or WhatsApp. You can change this any time.</span></span></label>
+      <button class="btn btn-primary btn-block" type="submit">Join Sweetora Rewards</button>
+      <p class="small muted">Prototype: your profile is saved only in this browser. See our <a href="#policies">privacy policy</a>.</p></div></form></div>`,
+  bind(){['jname','jemail','jphone'].forEach(id=>$('#'+id).addEventListener('input',()=>{$('#f-'+id).classList.remove('bad');$('#e-'+id).textContent='';$('#'+id).setAttribute('aria-invalid','false')}));
+    $('#joinForm').onsubmit=e=>{e.preventDefault();let bad=null;
+      const chk=(id,ok,msg)=>{$('#f-'+id).classList.toggle('bad',!ok);$('#e-'+id).textContent=ok?'':msg;$('#'+id).setAttribute('aria-invalid',!ok);if(!ok&&!bad)bad=id};
+      chk('jname',$('#jname').value.trim().length>=2,'Enter your full name.');
+      chk('jemail',EMAIL.test($('#jemail').value.trim()),'Enter a valid email address, for example name@example.com.');
+      chk('jphone',!!normPhone($('#jphone').value),'Enter a UAE mobile number, for example 050 123 4567.');
+      if(bad){$('#'+bad).focus();return}
+      S.member={name:$('#jname').value.trim(),email:$('#jemail').value.trim(),phone:normPhone($('#jphone').value),birthMonth:$('#jbm').value,consent:$('#jconsent').checked,points:0,lifetime:0,orders:[],welcomeUsed:false};
+      save();refreshChrome();route();toast('Welcome to Sweetora Rewards! Your WELCOME10 voucher is ready.')}}};
+  const t=tierOf(m),nt=nextTier(m),fav=favourite(m),bm=+m.birthMonth,cur=dubai().m;
+  const pct=nt?Math.min(100,(m.lifetime-t.min)/(nt.min-t.min)*100):100;
+  return{title:'My rewards | Sweetora',html:`
+  <div class="page-head"><p class="eyebrow">Sweetora Rewards</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Welcome back, ${esc(m.name.split(' ')[0])}</h1></div>
+  <div class="two"><div>
+    <section class="panel" aria-labelledby="pt"><div class="tier"><div><h2 id="pt" class="muted" style="font-size:1rem">Points balance</h2><div class="big num" id="ptsBig">${m.points}</div></div>
+      <div style="flex:1;min-width:220px"><span class="tag" style="background:var(--brand-soft)">${esc(t.n)} tier</span>
+      <div class="bar" style="margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="Progress to next tier"><i style="width:${pct}%"></i></div>
+      <p class="small muted" style="margin-top:8px">${nt?`${nt.min-(m.lifetime||0)} more points to reach ${esc(nt.n)}.`:'You are at our top tier.'}<br>Your perks: ${esc(t.perk)}</p></div></div>
+      <p class="small" style="margin-top:14px">Every ${BIZ.pointsPerBlock} points takes ${aed(BIZ.pointValue)} off at checkout.</p></section>
+    <section class="panel" aria-labelledby="vc"><h2 id="vc" style="font-size:1.35rem">Your vouchers</h2><ul class="list" style="margin-top:12px">
+      ${!m.orders.length&&!m.welcomeUsed?`<li class="note ok"><b>WELCOME10</b>: AED 10 off your first order of AED 40 or more. <a href="#cart">Use it in your cart</a></li>`:''}
+      ${bm&&bm===cur?`<li class="note ok"><b>BIRTHDAY15</b>: AED 15 off an order of AED 45 or more this month. Happy birthday!</li>`:''}
+      ${bm&&bm!==cur?`<li class="note">Your birthday voucher arrives in ${MONTHS[bm-1]}.</li>`:''}
+      ${!bm&&m.orders.length?'<li class="note">No vouchers right now. Add your birthday month in your profile to receive one.</li>':''}</ul></section>
+    <section class="panel" aria-labelledby="oh"><h2 id="oh" style="font-size:1.35rem">Order history</h2>
+      ${m.orders.length?m.orders.map((o,i)=>`<div class="hist"><div><b class="num">${esc(o.ref)}</b><div class="small muted">${esc(fmtAt(o.at))} ·${o.items.reduce((a,x)=>a+x.qty,0)} cookies · ${aed(o.total)} · +${o.earn} pts</div></div><button class="btn btn-sm" data-reorder="${i}">Order again</button></div>`).join(''):'<p class="muted" style="margin-top:8px">No orders yet. Your orders will appear here with a one-tap reorder.</p>'}</section>
+  </div>
+  <aside class="sticky">
+    <section class="panel" aria-labelledby="fv" style="background:var(--brand-soft)"><h2 id="fv" style="font-size:1.35rem">Picked for you</h2>
+      ${fav?`<p style="margin-top:8px">You order <b>${esc(fav.top.name)}</b> the most.${fav.next?` Fancy <b>${esc(fav.next.name)}</b> next?`:''}</p>${fav.next?`<button class="btn btn-dark btn-sm" style="margin-top:12px" data-add="${fav.next.id}">Add ${esc(fav.next.name)}</button>`:''}`
+      :`<p style="margin-top:8px">Place your first order and we will tailor suggestions to your favourite flavours.</p><a class="btn btn-dark btn-sm" style="margin-top:12px" href="#shop">Browse cookies</a>`}</section>
+    <section class="panel" aria-labelledby="pf"><h2 id="pf" style="font-size:1.2rem">Your profile</h2>
+      <p class="small muted" style="margin-top:6px">${esc(m.email)}<br>${esc(m.phone)}</p>
+      <label class="opt" style="margin-top:12px"><input type="checkbox" id="pconsent" ${m.consent?'checked':''}><span><b>Send me offers</b><br><span class="small muted">Email or WhatsApp. Change any time.</span></span></label>
+      <button class="btn btn-sm btn-block" id="signOut" style="margin-top:12px">Delete my profile</button></section>
+    <section class="panel" aria-labelledby="dt"><h2 id="dt" style="font-size:1.05rem">Demo tools</h2><p class="small muted" style="margin-top:4px">For marking and testing only. A real site would not have this.</p>
+      <button class="btn btn-sm btn-block" id="addPts" style="margin-top:10px">Add 120 demo points</button></section>
+  </aside></div>`,
+  bind(){
+    $$('[data-reorder]').forEach(b=>b.onclick=()=>{m.orders[+b.dataset.reorder].items.forEach(i=>addToCart(i.id,i.qty));toast('Items added to your cart',['View cart','#cart'])});
+    $('#pconsent').onchange=e=>{m.consent=e.target.checked;save();toast(m.consent?'Offers turned on':'Offers turned off')};
+    $('#addPts').onclick=()=>{m.points+=120;m.lifetime=(m.lifetime||0)+120;save();refreshChrome();route();toast('120 demo points added')};
+    $('#signOut').onclick=()=>{S.member=null;S.usePoints=false;if(/WELCOME|BIRTHDAY/i.test(S.promo))S.promo='';save();refreshChrome();route();toast('Your profile was deleted from this browser')}}}};
+
+/* ===== Views C2: contact, FAQs, policies ===== */
+VIEWS.contact=()=>({title:'Contact Sweetora',html:`
+  <div class="page-head"><p class="eyebrow">Contact</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Talk to the bakery</h1><p class="muted">Questions about an order, allergens or a gift box? Send a message and quote your order reference if you have one.</p></div>
+  <div class="two"><div id="cWrap"><form id="cForm" class="panel" novalidate aria-labelledby="cft"><h2 id="cft" style="font-size:1.4rem;margin-bottom:14px">Send a message</h2><div class="form">
+      ${fld('cn','Your name','autocomplete="name" required value="'+esc(S.member?S.member.name:'')+'"')}
+      ${fld('ce','Email','type="email" autocomplete="email" required value="'+esc(S.member?S.member.email:'')+'"')}
+      <div class="field"><label for="ct">Topic</label><select id="ct" style="width:100%"><option>Help with an order</option><option>Allergen question</option><option>Gift boxes and large orders</option><option>Feedback</option><option>Something else</option></select></div>
+      ${fld('cr','Order reference (optional)','placeholder="SWT-251202-1234" autocomplete="off" value="'+esc(S.last?S.last.ref:'')+'"')}
+      <div class="field" id="f-cm"><label for="cm">Message</label><textarea id="cm" required aria-describedby="e-cm"></textarea><span class="err" id="e-cm"></span></div>
+      <button class="btn btn-primary" type="submit">Send message</button></div></form></div>
+    <aside class="sticky"><div class="panel"><h2 style="font-size:1.3rem">Find us</h2>
+      <p style="margin-top:10px"><b>${esc(BIZ.store)}</b></p>
+      <p class="muted small" style="margin-top:8px">Open daily ${BIZ.open}:00 to ${BIZ.close}:00</p>
+      <p style="margin-top:12px"><span class="muted small">Phone and WhatsApp</span><br><b class="num">${BIZ.phone}</b></p>
+      <p style="margin-top:8px"><span class="muted small">Email</span><br><b>${BIZ.email}</b></p>
+      <p class="small muted" style="margin-top:14px">Prototype: the address, phone number and email are placeholders for the student project.</p></div></aside></div>`,
+  bind(){['cn','ce','cm'].forEach(id=>$('#'+id).addEventListener('input',()=>{$('#f-'+id).classList.remove('bad');$('#e-'+id).textContent=''}));
+    $('#cForm').onsubmit=e=>{e.preventDefault();let bad=null;
+      const chk=(id,ok,msg)=>{$('#f-'+id).classList.toggle('bad',!ok);$('#e-'+id).textContent=ok?'':msg;$('#'+id).setAttribute('aria-invalid',!ok);if(!ok&&!bad)bad=id};
+      chk('cn',$('#cn').value.trim().length>=2,'Enter your name.');chk('ce',EMAIL.test($('#ce').value.trim()),'Enter a valid email address.');chk('cm',$('#cm').value.trim().length>=10,'Write a message of at least 10 characters.');
+      if(bad){$('#'+bad).focus();return}
+      const id='MSG-'+Math.floor(1000+Math.random()*9000);
+      $('#cWrap').innerHTML=`<div class="panel" role="status" tabindex="-1" id="cOk"><p class="eyebrow" style="color:var(--ok)">Message received</p><h2 style="font-size:1.6rem;margin-top:8px">Thanks, ${esc($('#cn').value.trim().split(' ')[0])}</h2><p style="margin-top:8px">Your message reference is <b class="num">${id}</b>. We reply within one business day.</p><p class="small muted" style="margin-top:10px">Prototype note: this form does not send real messages.</p><a class="btn btn-sm" style="margin-top:14px" href="#shop">Back to the shop</a></div>`;$('#cOk').focus()}}});
+
+VIEWS.faq=()=>{
+  const q=[['How do I order?','Add cookies to your cart, choose delivery or store collection, then pay by card or cash. You will get an order reference straight away.'],
+  ['Where do you deliver and how much does it cost?','We deliver across Ras Al Khaimah for AED 10. Delivery is free on orders of AED 80 or more and for Golden Batch members. The minimum order for delivery is AED 30.'],
+  ['How does store collection work?','Choose Collect from our store at checkout and pick a time. Most orders are ready in about 30 minutes. Show your order reference at the counter.'],
+  ['Can I pay with cash?','Yes. Choose cash on delivery, or pay at the store when you collect. Card payments are simulated in this prototype and no real money is taken.'],
+  ['Do your cookies contain allergens?','Yes. All cookies contain wheat, milk, egg and soy. Pistachio and Kinder Chocolate cookies also contain tree nuts. Our kitchen handles nuts, so we cannot guarantee any cookie is nut free. Each product page lists its allergens.'],
+  ['How fresh are the cookies and how should I store them?','Cookies are baked daily. Keep them airtight and eat within 3 days. Warm one for 10 seconds to bring back the soft centre.'],
+  ['Can I change or cancel my order?','Contact us with your order reference at least 2 hours before your delivery or collection time and we will change or cancel it. Once baking starts we may not be able to cancel.'],
+  ['How do Sweetora Rewards work?','Join free to earn 1 point for every AED 1 spent. Every 100 points takes AED 5 off. New members get WELCOME10 (AED 10 off a first order of AED 40 or more) and a birthday-month voucher.'],
+  ['Can I send cookies as a gift?','Yes. Tick This is a gift at checkout and add a short note. For large or corporate orders, use the contact page.'],
+  ['Is my personal data safe?','We only collect what we need to fulfil your order and run Rewards, and we never sell it. See the privacy policy for details.']];
+  return{title:'FAQs | Sweetora',html:`<div class="page-head"><p class="eyebrow">FAQs</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Questions, answered</h1></div>
+  <div style="max-width:780px">${q.map(x=>`<details><summary>${esc(x[0])}</summary><div class="ans">${esc(x[1])}</div></details>`).join('')}</div>
+  <p style="margin-top:24px">Still stuck? <a href="#contact">Contact us</a>.</p>`}};
+
+VIEWS.policies=()=>({title:'Policies | Sweetora',html:`
+  <div class="page-head"><p class="eyebrow">Policies</p><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Delivery, returns and privacy</h1>
+    <p class="muted">Sample policies written for the MIST 301 prototype. A real business would have these reviewed before launch.</p>
+    <div class="chips" role="group" aria-label="Jump to a policy">${[['pd','Delivery and collection'],['pr','Returns and refunds'],['pa','Allergens'],['pp','Privacy']].map(x=>`<button class="chip" data-jump="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+  <div class="prose">
+  <h2 id="pd">Delivery and collection</h2>
+  <ul><li>We deliver within Ras Al Khaimah only. Delivery costs ${aed(BIZ.deliveryFee)} and is free on orders of ${aed(BIZ.freeDeliveryFrom)} or more.</li><li>The minimum order for delivery is ${aed(BIZ.minDelivery)}.</li><li>Choose a 2-hour window. Delivery orders need at least 60 minutes notice and collection orders at least 30 minutes.</li><li>If nobody can receive the order, we will call you and try once more within the same window.</li></ul>
+  <h2 id="pr">Returns and refunds</h2>
+  <p>Because cookies are fresh food, we do not accept returns. If your order is wrong, damaged or not what you ordered, contact us within 24 hours with your order reference and a photo. We will replace the items or refund them.</p>
+  <h2 id="pa">Allergens</h2>
+  <p>Every cookie contains wheat, milk, egg and soy. Some contain tree nuts. Our kitchen also handles peanuts and other nuts, so we cannot guarantee that any product is free from traces. If you have a serious allergy, please contact us before ordering.</p>
+  <h2 id="pp">Privacy</h2>
+  <p>We collect your name, mobile number, email, delivery address and order history to fulfil orders and run Sweetora Rewards. We do not sell your data. Marketing messages are sent only if you opt in, and you can switch them off in your profile. You can delete your profile at any time. We aim to follow UAE data protection law (Federal Decree-Law No. 45 of 2021).</p>
+  <p>Card details would be handled by a secure payment provider and never stored by Sweetora. In this prototype no real card data is processed.</p></div>`,
+  bind(){$$('[data-jump]').forEach(b=>b.onclick=()=>$('#'+b.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}))}});
+
+/* ===== Router and start-up ===== */
+function route(){
+  const h=location.hash.replace('#','')||'home',isP=h.startsWith('product-'),name=isP?'product':h,arg=isP?h.slice(8):undefined;
+  const r=VIEWS[name]?VIEWS[name](arg):null;
+  if(r&&r.redirect){location.replace('#'+r.redirect);return}
+  const main=$('#content');
+  if(!r){main.innerHTML=`<div class="panel" style="text-align:center;padding:40px 20px"><h1 style="font-size:2.2rem">We could not find that page</h1><p class="muted" style="margin:10px 0 18px">The link may be old. Head back to the shop.</p><a class="btn btn-primary" href="#shop">See our cookies</a></div>`;document.title='Page not found | Sweetora'}
+  else{main.innerHTML=r.html;document.title=r.title;if(r.bind)r.bind()}
+  const cur=isP?'shop':name;$$('.nav a').forEach(a=>a.getAttribute('data-route')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+  refreshChrome();window.scrollTo(0,0);main.focus({preventScroll:true})}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;addToCart(b.dataset.add);toast(`${byId(b.dataset.add).name} added`,['View cart','#cart'])});
+$('#menuBtn').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)};
+route();
+</script>
+</body></html>
